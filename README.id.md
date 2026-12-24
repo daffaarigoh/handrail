@@ -7,7 +7,7 @@ dengan menyebut sumbernya, dan meneruskan refund ke admin untuk disetujui. Semua
 buatan, dan refund hanya simulasi.
 
 ```mermaid
-flowchart LR
+flowchart TB
     T[Telegram] --> P[Penjemput pesan] --> N[n8n]
     N -->|pesan| A[API FastAPI + LangGraph]
     A --> G[Groq: Qwen 3.8 27B]

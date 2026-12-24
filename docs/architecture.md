@@ -12,7 +12,7 @@ sequenceDiagram
     C->>N: "My keyboard is broken, refund please"
     N->>A: POST /telegram/message
     A->>D: get_order, request_refund
-    Note over A,D: Code checks owner, status, 7-day window, and amount
+    Note over A,D: Code checks owner, status,<br/>7-day window, and amount
     A-->>N: Reply + pending refund
     N-->>C: "Submitted, waiting for the admin"
     N->>M: Refund details + Approve / Reject

@@ -38,7 +38,7 @@ An actual exchange from the evaluation run, translated:
 ## Architecture
 
 ```mermaid
-flowchart LR
+flowchart TB
     T[Telegram] --> P[Poller] --> N[n8n]
     N -->|message| A[FastAPI + LangGraph]
     A --> G[Groq<br/>Qwen 3.8 27B]
