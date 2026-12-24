@@ -1,0 +1,32 @@
+# Uji menyeluruh dengan Telegram dan Groq tiruan, di project dan volume terpisah.
+# Lihat README, bagian "Uji menyeluruh".
+name: cs-agent-e2e
+
+services:
+  fake:
+    build: { context: ./api, target: test }
+    image: cs-agent-test
+    command: ["python", "-m", "tests.fake_services"]
+    ports: ["127.0.0.1:18080:8080"]
+    mem_limit: 64m
+  postgres:
+    ports: !reset []
+  api:
+    ports: !reset []
+    environment:
+      GROQ_API_KEY: palsu
+      GROQ_API_BASE: http://fake:8080/groq
+      GROQ_MODELS: tiruan
+      ADMIN_TELEGRAM_ID: "999"
+  n8n:
+    ports: !reset []
+    environment:
+      TELEGRAM_BOT_TOKEN: "123:palsu"
+      TELEGRAM_API_URL: http://fake:8080
+      ADMIN_TELEGRAM_ID: "999"
+  telegram:
+    environment:
+      TELEGRAM_BOT_TOKEN: "123:palsu"
+      TELEGRAM_API_URL: http://fake:8080
+    depends_on:
+      fake: { condition: service_started }

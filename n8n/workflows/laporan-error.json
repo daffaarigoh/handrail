@@ -1,0 +1,64 @@
+{
+  "id": "csAgentErrors0001",
+  "name": "CS Agent - Laporan Error",
+  "active": true,
+  "nodes": [
+    {
+      "id": "ada-workflow-gagal",
+      "name": "Ada workflow gagal",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "kabari-admin",
+      "name": "Kabari admin",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "resource": "message",
+        "operation": "sendMessage",
+        "chatId": "__ADMIN_TELEGRAM_ID__",
+        "text": "=⚠️ Workflow gagal: {{ $json.workflow.name }}\nLangkah: {{ $json.execution?.lastNodeExecuted ?? '-' }}\nPesan: {{ ($json.execution?.error?.message ?? $json.trigger?.error?.message ?? '-').replace(/&/g, '&amp;').replace(/</g, '&lt;').slice(0, 500) }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "credentials": {
+        "telegramApi": {
+          "id": "csAgentTelegram1",
+          "name": "Bot Telegram CS Agent"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 2000
+    }
+  ],
+  "connections": {
+    "Ada workflow gagal": {
+      "main": [
+        [
+          {
+            "node": "Kabari admin",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Jakarta"
+  }
+}

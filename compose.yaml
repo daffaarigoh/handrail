@@ -1,0 +1,118 @@
+name: cs-agent
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_DB: cs_agent
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?isi di .env}
+      CS_APP_PASSWORD: ${CS_APP_PASSWORD:?isi di .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    ports: ["127.0.0.1:${DB_PORT:-5433}:5432"]
+    healthcheck:
+      # Lewat TCP, supaya baru dianggap siap setelah skrip init selesai.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "cs_agent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    mem_limit: 256m
+    restart: unless-stopped
+
+  # Berjalan sekali untuk mengisi data contoh dan dokumen kebijakan, lalu berhenti.
+  seed:
+    build: { context: ./api, target: runtime }
+    image: cs-agent-api
+    command: ["sh", "-c", "python -m app.seed && python -m app.ingest"]
+    environment:
+      DATABASE_URL: ""
+      INTERNAL_API_KEY: ""
+      ADMIN_DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@postgres:5432/cs_agent
+    depends_on:
+      postgres: { condition: service_healthy }
+    mem_limit: 768m
+
+  api:
+    image: cs-agent-api
+    environment: &api_env
+      DATABASE_URL: postgresql://cs_app:${CS_APP_PASSWORD}@postgres:5432/cs_agent
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:?isi di .env}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      ADMIN_TELEGRAM_ID: ${ADMIN_TELEGRAM_ID:-}
+      DAILY_MESSAGE_LIMIT: ${DAILY_MESSAGE_LIMIT:-30}
+      GROQ_MODELS: ${GROQ_MODELS:-qwen/qwen3.8-27b}
+      GROQ_REASONING_EFFORT: ${GROQ_REASONING_EFFORT:-}
+    ports: ["127.0.0.1:${API_PORT:-8000}:8000"]
+    depends_on:
+      seed: { condition: service_completed_successfully }
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    mem_limit: 1g
+    restart: unless-stopped
+
+  n8n:
+    image: n8nio/n8n:3.7.6
+    entrypoint: ["tini", "--", "sh", "/setup/start.sh"]
+    environment:
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_API_URL: ${TELEGRAM_API_URL:-}
+      ADMIN_TELEGRAM_ID: ${ADMIN_TELEGRAM_ID:-}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:?isi di .env}
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?isi di .env}
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      GENERIC_TIMEZONE: Asia/Jakarta
+      TZ: Asia/Jakarta
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./n8n:/setup:ro
+    ports: ["127.0.0.1:${N8N_PORT:-5678}:5678"]
+    healthcheck:
+      test: ["CMD", "sh", "/setup/ready.sh", "5678"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 300s
+    mem_limit: 768m
+    restart: unless-stopped
+
+  # Menjemput pesan Telegram untuk n8n, jadi tidak perlu alamat publik.
+  telegram:
+    image: cs-agent-api
+    command: ["python", "-m", "app.poller"]
+    environment:
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+      TELEGRAM_API_URL: ${TELEGRAM_API_URL:-}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY}
+    depends_on:
+      api: { condition: service_healthy }
+      n8n: { condition: service_healthy }
+    mem_limit: 64m
+    restart: unless-stopped
+
+  test:
+    build: { context: ./api, target: test }
+    image: cs-agent-test
+    profiles: [test]
+    environment: { <<: *api_env, GROQ_API_KEY: "", ADMIN_TELEGRAM_ID: "999" }
+    depends_on:
+      seed: { condition: service_completed_successfully }
+    mem_limit: 768m
+
+  # Evaluasi dengan model asli. Memakai kuota Groq.
+  eval:
+    image: cs-agent-test
+    profiles: [eval]
+    entrypoint: ["python", "-m", "tests.eval"]
+    environment: { <<: *api_env, GROQ_MODELS: "${EVAL_MODEL:-qwen/qwen3.8-27b}" }
+    volumes: ["./evals:/srv/evals"]
+    depends_on:
+      seed: { condition: service_completed_successfully }
+    mem_limit: 768m
+
+volumes:
+  postgres_data:
+  n8n_data:

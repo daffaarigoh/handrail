@@ -1,0 +1,37 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    name: Unit tests and retrieval accuracy
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Create .env with random secrets
+        run: sed -E "s/=change-me-.*/=$(openssl rand -hex 24)/" .env.example > .env
+      - run: docker compose build seed test
+      - run: docker compose run --rm test
+      - run: docker compose run --rm test python -m tests.retrieval_check
+
+  e2e:
+    name: End to end with fake Telegram and Groq
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7
+      - name: Create .env with random secrets
+        run: sed -E "s/=change-me-.*/=$(openssl rand -hex 24)/" .env.example > .env
+      - run: docker compose build seed test
+      - run: docker compose -f compose.yaml -f compose.e2e.yaml up -d --wait fake postgres api n8n telegram
+      - run: python3 e2e.py
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose -f compose.yaml -f compose.e2e.yaml logs --tail 80
