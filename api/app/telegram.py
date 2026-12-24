@@ -68,7 +68,7 @@ def _welcome(customer_id: int, name: str) -> str:
         ).fetchall()
     lines = "\n".join(f"• {order_id}: {items}, {STATUS_LABELS[status]}" for order_id, status, items in orders)
     delivered = next((o[0] for o in orders if o[1] == "delivered"), "Pesanan saya")
-    return f"Halo {name}! Ini pesanan contoh milikmu:\n{lines}\n\n{HELP.format(delivered=delivered)}"
+    return f"Halo {name}! Saya Handrail, asisten toko ini. Ini pesanan contoh milikmu:\n{lines}\n\n{HELP.format(delivered=delivered)}"
 
 
 def _over_limit(telegram_id: int) -> bool:

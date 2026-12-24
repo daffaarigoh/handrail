@@ -1,8 +1,10 @@
-# CS Agent
+# Handrail
 
 [English](README.md) · **Bahasa Indonesia**
 
-Agen layanan pelanggan toko online di Telegram. Agen mengecek pesanan, menjawab dari dokumen kebijakan
+**Agen AI yang bisa bertindak sendiri, dengan pengaman yang tidak bisa dibujuk.**
+
+Handrail adalah agen layanan pelanggan toko online di Telegram. Agen mengecek pesanan, menjawab dari dokumen kebijakan
 dengan menyebut sumbernya, dan meneruskan refund ke admin untuk disetujui. Semua data toko adalah data
 buatan, dan refund hanya simulasi.
 
@@ -43,7 +45,7 @@ berperan sebagai pelanggan sekaligus admin.
 |---|---|
 | Dokumentasi API | http://localhost:8000/docs |
 | n8n, untuk melihat workflow dan riwayatnya | http://localhost:5678 |
-| PostgreSQL | `localhost:5433`, database `cs_agent` |
+| PostgreSQL | `localhost:5433`, database `handrail` |
 
 ## Keputusan desain
 

@@ -2,7 +2,7 @@
 # Pasang kredensial dan workflow dari folder ini, lalu jalankan n8n.
 # Dilewati jika tidak ada yang berubah sejak pemasangan terakhir.
 set -e
-mark=/home/node/.n8n/.cs-agent-setup
+mark=/home/node/.n8n/.handrail-setup
 hash=$( (cat /setup/start.sh /setup/workflows/*.json; echo "$TELEGRAM_BOT_TOKEN|$TELEGRAM_API_URL|$ADMIN_TELEGRAM_ID|$INTERNAL_API_KEY") | sha256sum)
 
 if [ "$(cat "$mark" 2>/dev/null)" != "$hash" ]; then
@@ -13,9 +13,9 @@ const fs = require('fs');
 const [tmp] = process.argv.slice(2);
 const env = process.env;
 fs.writeFileSync(`${tmp}/credentials.json`, JSON.stringify([
-  { id: 'csAgentTelegram1', name: 'Bot Telegram CS Agent', type: 'telegramApi',
+  { id: 'handrailBotCred01', name: 'Bot Telegram Handrail', type: 'telegramApi',
     data: { accessToken: env.TELEGRAM_BOT_TOKEN || 'belum-diisi', baseUrl: env.TELEGRAM_API_URL || 'https://api.telegram.org' } },
-  { id: 'csAgentApiKey001', name: 'API CS Agent', type: 'httpHeaderAuth',
+  { id: 'handrailApiCred01', name: 'API Handrail', type: 'httpHeaderAuth',
     data: { name: 'X-API-Key', value: env.INTERNAL_API_KEY } },
 ]));
 const admin = /^\d+$/.test(env.ADMIN_TELEGRAM_ID || '') ? env.ADMIN_TELEGRAM_ID : '0';
@@ -38,8 +38,8 @@ JS
   fi
   n8n import:credentials --input="$tmp/credentials.json"
   n8n import:workflow --separate --input="$tmp/workflows"
-  n8n publish:workflow --id=csAgentErrors0001
-  n8n publish:workflow --id=csAgentTelegram01
+  n8n publish:workflow --id=handrailErrors001
+  n8n publish:workflow --id=handrailTelegram1
   rm -rf "$tmp"
   echo "$hash" > "$mark"
 fi

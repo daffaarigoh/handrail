@@ -1,6 +1,6 @@
-# CS Agent
+# Handrail
 
-[![Tests](https://github.com/daffaarigoh/cs-agent/actions/workflows/test.yml/badge.svg)](https://github.com/daffaarigoh/cs-agent/actions/workflows/test.yml)
+[![Tests](https://github.com/daffaarigoh/handrail/actions/workflows/test.yml/badge.svg)](https://github.com/daffaarigoh/handrail/actions/workflows/test.yml)
 ![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)
 ![LangGraph](https://img.shields.io/badge/LangGraph-agent-1C3C3C)
 ![n8n](https://img.shields.io/badge/n8n-workflows-EA4B71?logo=n8n&logoColor=white)
@@ -9,7 +9,9 @@
 
 **English** · [Bahasa Indonesia](README.id.md)
 
-A Telegram customer service agent for an online shop. It looks up orders, answers policy questions with
+**An AI support agent that can act on its own, inside guardrails it cannot be talked out of.**
+
+Handrail serves customers of an online shop in Telegram. It looks up orders, answers policy questions with
 sources, and sends refund requests to a human admin for approval.
 
 The design goal: **let a language model take real actions without trusting it to follow the rules.** Refund
@@ -106,8 +108,8 @@ You need Docker, a free [Groq API key](https://console.groq.com/keys), and a bot
 1. Clone the repository and create your settings file:
 
    ```bash
-   git clone https://github.com/daffaarigoh/cs-agent.git
-   cd cs-agent
+   git clone https://github.com/daffaarigoh/handrail.git
+   cd handrail
    cp .env.example .env
    ```
 

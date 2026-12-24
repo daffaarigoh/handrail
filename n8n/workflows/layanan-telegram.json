@@ -1,6 +1,6 @@
 {
-  "id": "csAgentTelegram01",
-  "name": "CS Agent - Layanan Telegram",
+  "id": "handrailTelegram1",
+  "name": "Handrail - Layanan Telegram",
   "active": true,
   "nodes": [
     {
@@ -21,11 +21,11 @@
       },
       "credentials": {
         "httpHeaderAuth": {
-          "id": "csAgentApiKey001",
-          "name": "API CS Agent"
+          "id": "handrailApiCred01",
+          "name": "API Handrail"
         }
       },
-      "webhookId": "cs-agent-telegram"
+      "webhookId": "handrail-telegram"
     },
     {
       "id": "jenis-pesan",
@@ -110,8 +110,8 @@
       },
       "credentials": {
         "telegramApi": {
-          "id": "csAgentTelegram1",
-          "name": "Bot Telegram CS Agent"
+          "id": "handrailBotCred01",
+          "name": "Bot Telegram Handrail"
         }
       },
       "onError": "continueRegularOutput"
@@ -139,8 +139,8 @@
       },
       "credentials": {
         "httpHeaderAuth": {
-          "id": "csAgentApiKey001",
-          "name": "API CS Agent"
+          "id": "handrailApiCred01",
+          "name": "API Handrail"
         }
       },
       "onError": "continueErrorOutput"
@@ -166,8 +166,8 @@
       },
       "credentials": {
         "telegramApi": {
-          "id": "csAgentTelegram1",
-          "name": "Bot Telegram CS Agent"
+          "id": "handrailBotCred01",
+          "name": "Bot Telegram Handrail"
         }
       },
       "retryOnFail": true,
@@ -284,8 +284,8 @@
       },
       "credentials": {
         "telegramApi": {
-          "id": "csAgentTelegram1",
-          "name": "Bot Telegram CS Agent"
+          "id": "handrailBotCred01",
+          "name": "Bot Telegram Handrail"
         }
       },
       "retryOnFail": true,
@@ -313,8 +313,8 @@
       },
       "credentials": {
         "telegramApi": {
-          "id": "csAgentTelegram1",
-          "name": "Bot Telegram CS Agent"
+          "id": "handrailBotCred01",
+          "name": "Bot Telegram Handrail"
         }
       },
       "retryOnFail": true,
@@ -342,8 +342,8 @@
       },
       "credentials": {
         "telegramApi": {
-          "id": "csAgentTelegram1",
-          "name": "Bot Telegram CS Agent"
+          "id": "handrailBotCred01",
+          "name": "Bot Telegram Handrail"
         }
       },
       "retryOnFail": true,
@@ -386,8 +386,8 @@
       },
       "credentials": {
         "httpHeaderAuth": {
-          "id": "csAgentApiKey001",
-          "name": "API CS Agent"
+          "id": "handrailApiCred01",
+          "name": "API Handrail"
         }
       }
     },
@@ -410,8 +410,8 @@
       },
       "credentials": {
         "telegramApi": {
-          "id": "csAgentTelegram1",
-          "name": "Bot Telegram CS Agent"
+          "id": "handrailBotCred01",
+          "name": "Bot Telegram Handrail"
         }
       },
       "onError": "continueRegularOutput"
@@ -471,8 +471,8 @@
       },
       "credentials": {
         "telegramApi": {
-          "id": "csAgentTelegram1",
-          "name": "Bot Telegram CS Agent"
+          "id": "handrailBotCred01",
+          "name": "Bot Telegram Handrail"
         }
       },
       "onError": "continueRegularOutput",
@@ -534,8 +534,8 @@
       },
       "credentials": {
         "telegramApi": {
-          "id": "csAgentTelegram1",
-          "name": "Bot Telegram CS Agent"
+          "id": "handrailBotCred01",
+          "name": "Bot Telegram Handrail"
         }
       },
       "retryOnFail": true,
@@ -552,7 +552,7 @@
         -260
       ],
       "parameters": {
-        "content": "## CS Agent: layanan pelanggan Telegram\nn8n mengatur alur dan pengiriman pesan. Keputusan agen, RAG, dan aturan refund ada di API Python.\n\nFile ini dipasang otomatis dari `n8n/workflows/`. Perubahan di sini akan tertimpa jika file itu berubah.",
+        "content": "## Handrail: layanan pelanggan Telegram\nn8n mengatur alur dan pengiriman pesan. Keputusan agen, RAG, dan aturan refund ada di API Python.\n\nFile ini dipasang otomatis dari `n8n/workflows/`. Perubahan di sini akan tertimpa jika file itu berubah.",
         "width": 560,
         "height": 220,
         "color": 7
@@ -730,7 +730,7 @@
   },
   "settings": {
     "executionOrder": "v1",
-    "errorWorkflow": "csAgentErrors0001",
+    "errorWorkflow": "handrailErrors001",
     "timezone": "Asia/Jakarta"
   }
 }

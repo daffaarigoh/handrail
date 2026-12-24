@@ -1,19 +1,19 @@
-name: cs-agent
+name: handrail
 
 services:
   postgres:
     image: pgvector/pgvector:pg17
     environment:
-      POSTGRES_DB: cs_agent
+      POSTGRES_DB: handrail
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?isi di .env}
-      CS_APP_PASSWORD: ${CS_APP_PASSWORD:?isi di .env}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?isi di .env}
     volumes:
       - postgres_data:/var/lib/postgresql/data
       - ./db/init:/docker-entrypoint-initdb.d:ro
     ports: ["127.0.0.1:${DB_PORT:-5433}:5432"]
     healthcheck:
       # Lewat TCP, supaya baru dianggap siap setelah skrip init selesai.
-      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "cs_agent"]
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "handrail"]
       interval: 5s
       timeout: 3s
       retries: 20
@@ -23,20 +23,20 @@ services:
   # Berjalan sekali untuk mengisi data contoh dan dokumen kebijakan, lalu berhenti.
   seed:
     build: { context: ./api, target: runtime }
-    image: cs-agent-api
+    image: handrail-api
     command: ["sh", "-c", "python -m app.seed && python -m app.ingest"]
     environment:
       DATABASE_URL: ""
       INTERNAL_API_KEY: ""
-      ADMIN_DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@postgres:5432/cs_agent
+      ADMIN_DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD}@postgres:5432/handrail
     depends_on:
       postgres: { condition: service_healthy }
     mem_limit: 768m
 
   api:
-    image: cs-agent-api
+    image: handrail-api
     environment: &api_env
-      DATABASE_URL: postgresql://cs_app:${CS_APP_PASSWORD}@postgres:5432/cs_agent
+      DATABASE_URL: postgresql://handrail_app:${APP_DB_PASSWORD}@postgres:5432/handrail
       INTERNAL_API_KEY: ${INTERNAL_API_KEY:?isi di .env}
       GROQ_API_KEY: ${GROQ_API_KEY:-}
       ADMIN_TELEGRAM_ID: ${ADMIN_TELEGRAM_ID:-}
@@ -81,7 +81,7 @@ services:
 
   # Menjemput pesan Telegram untuk n8n, jadi tidak perlu alamat publik.
   telegram:
-    image: cs-agent-api
+    image: handrail-api
     command: ["python", "-m", "app.poller"]
     environment:
       TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
@@ -95,7 +95,7 @@ services:
 
   test:
     build: { context: ./api, target: test }
-    image: cs-agent-test
+    image: handrail-test
     profiles: [test]
     environment: { <<: *api_env, GROQ_API_KEY: "", ADMIN_TELEGRAM_ID: "999" }
     depends_on:
@@ -104,7 +104,7 @@ services:
 
   # Evaluasi dengan model asli. Memakai kuota Groq.
   eval:
-    image: cs-agent-test
+    image: handrail-test
     profiles: [eval]
     entrypoint: ["python", "-m", "tests.eval"]
     environment: { <<: *api_env, GROQ_MODELS: "${EVAL_MODEL:-qwen/qwen3.8-27b}" }

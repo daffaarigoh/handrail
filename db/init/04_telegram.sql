@@ -9,7 +9,7 @@ CREATE TABLE IF NOT EXISTS telegram_links (
     created_at  timestamptz NOT NULL DEFAULT now()
 );
 CREATE INDEX IF NOT EXISTS telegram_links_user_idx ON telegram_links (telegram_id, id DESC);
-GRANT SELECT ON telegram_links TO cs_app;
+GRANT SELECT ON telegram_links TO handrail_app;
 
 CREATE SEQUENCE IF NOT EXISTS demo_customer_seq START 1001;
 CREATE SEQUENCE IF NOT EXISTS demo_order_seq START 5001;
@@ -51,4 +51,4 @@ BEGIN
     RETURN v_customer;
 END $$;
 REVOKE ALL ON FUNCTION create_demo_account FROM PUBLIC;
-GRANT EXECUTE ON FUNCTION create_demo_account TO cs_app;
+GRANT EXECUTE ON FUNCTION create_demo_account TO handrail_app;

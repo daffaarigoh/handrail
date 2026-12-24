@@ -1,11 +1,11 @@
 # Uji menyeluruh dengan Telegram dan Groq tiruan, di project dan volume terpisah.
 # Lihat README, bagian "Uji menyeluruh".
-name: cs-agent-e2e
+name: handrail-e2e
 
 services:
   fake:
     build: { context: ./api, target: test }
-    image: cs-agent-test
+    image: handrail-test
     command: ["python", "-m", "tests.fake_services"]
     ports: ["127.0.0.1:18080:8080"]
     mem_limit: 64m

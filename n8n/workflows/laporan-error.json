@@ -1,6 +1,6 @@
 {
-  "id": "csAgentErrors0001",
-  "name": "CS Agent - Laporan Error",
+  "id": "handrailErrors001",
+  "name": "Handrail - Laporan Error",
   "active": true,
   "nodes": [
     {
@@ -35,8 +35,8 @@
       },
       "credentials": {
         "telegramApi": {
-          "id": "csAgentTelegram1",
-          "name": "Bot Telegram CS Agent"
+          "id": "handrailBotCred01",
+          "name": "Bot Telegram Handrail"
         }
       },
       "retryOnFail": true,

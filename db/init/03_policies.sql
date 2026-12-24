@@ -14,4 +14,4 @@ CREATE TABLE IF NOT EXISTS policy_chunks (
     CHECK (effective_to > effective_from)
 );
 CREATE INDEX IF NOT EXISTS policy_chunks_search_idx ON policy_chunks USING gin (search_text);
-GRANT SELECT ON policy_chunks TO cs_app;
+GRANT SELECT ON policy_chunks TO handrail_app;

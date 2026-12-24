@@ -24,7 +24,7 @@ async def lifespan(_: FastAPI):
     db.pool.close()
 
 
-app = FastAPI(title="CS Agent API", lifespan=lifespan)
+app = FastAPI(title="Handrail API", lifespan=lifespan)
 
 
 @app.exception_handler(psycopg.OperationalError)
